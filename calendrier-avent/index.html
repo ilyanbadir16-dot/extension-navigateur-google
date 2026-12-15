@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calendrier de l'Avent – 31 jours, 31 cadeaux</title>
-<meta name="claude:search" content="Calendrier de l'Avent interactif de 31 cases pour tout le mois de décembre. Chaque jour, une nouvelle case se débloque et révèle un cadeau surprise (bon, défi, message). Style festif sombre avec neige qui tombe, portes qui s'ouvrent en 3D et confettis. Aussi appelé advent calendar ou calendrier de décembre.">
+<meta name="claude:search" content="Calendrier de l'Avent interactif de 31 cases pour tout le mois de décembre. Chaque jour, une nouvelle case se débloque et révèle un cadeau surprise (bon, défi, message). S'installe sur l'écran d'accueil du téléphone comme une appli et envoie une notification illustrée chaque matin. Style festif sombre avec neige qui tombe, portes qui s'ouvrent en 3D et confettis. Aussi appelé advent calendar ou calendrier de décembre.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icone-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="theme-color" content="#0f1b3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Avent 🎁">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   :root{
     --bg1:#0f1b3d; --bg2:#1d0f2e; --gold:#f5c55a; --red:#d6403f; --green:#2f9e6b;
@@ -72,6 +80,13 @@
   .gift p{margin:0 0 14px; line-height:1.5}
   .code{display:inline-block; background:#3a2410; color:var(--gold); padding:8px 16px; border-radius:10px; font-family:monospace; font-size:18px; letter-spacing:2px; margin-bottom:14px}
   .gift button{background:var(--red); color:#fff; border:0; border-radius:999px; padding:10px 24px; font-size:16px; cursor:pointer}
+  .notif{max-width:520px; margin:16px auto 0; background:#ffffff12; border:1px solid #ffffff26; border-radius:18px; padding:14px 16px; text-align:center; font-size:14px; line-height:1.5}
+  .notif[hidden]{display:none}
+  .notif .btn{background:linear-gradient(135deg,var(--gold),#ff9d5c); color:#3a2410; border:0; border-radius:999px; padding:10px 20px; font-size:15px; font-weight:bold; cursor:pointer; margin:4px}
+  .notif .btn.sec{background:#ffffff22; color:var(--text); font-weight:normal}
+  .notif textarea{width:100%; height:86px; margin:10px 0 6px; border-radius:10px; border:0; padding:8px; font:11px monospace; background:#0008; color:#fff}
+  .notif .lien{background:none; border:0; color:var(--gold); text-decoration:underline; cursor:pointer; font-size:13px}
+  .door.flash .front, .door.flash .back{box-shadow:0 0 0 4px var(--gold), 0 0 30px var(--gold)}
   footer{text-align:center; opacity:.6; font-size:12px; margin-top:34px}
   @media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
 </style>
@@ -85,9 +100,10 @@
     <div class="bar">
       <span class="pill" id="today"></span>
       <span class="pill" id="count"></span>
-      <label class="pill toggle"><input type="checkbox" id="preview">Mode aperçu (tout débloquer)</label>
+      <label class="pill toggle" id="apercuLabel" hidden><input type="checkbox" id="preview">Mode aperçu (tout débloquer)</label>
     </div>
     <div class="progress"><i id="bar"></i></div>
+    <div class="notif" id="notif" hidden></div>
   </header>
   <section class="grid" id="grid" aria-label="Cases du calendrier"></section>
   <footer>Reviens chaque jour pour ouvrir la case du jour ✨</footer>
@@ -210,6 +226,8 @@ function closeModal(){ modal.classList.remove("show"); }
 modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 $("#preview").addEventListener("change", render);
+/* le mode aperçu n'apparaît qu'avec ?apercu dans le lien (pour tester sans tricher) */
+if (new URLSearchParams(location.search).has("apercu")) $("#apercuLabel").hidden = false;
 
 /* petit message temporaire */
 function toast(msg){
@@ -254,6 +272,101 @@ function tick(){
 }
 
 render();
+
+/* ============================================================
+   🔔 NOTIFICATIONS DU MATIN
+   ============================================================ */
+const CLE_PUBLIQUE = "BJaMV9bioqSPXm89twdwGX-yuk5kVLBEeel47_impYMDz5Q6NAyKdFcKmuny-QOKao2M2c1G_PBsx_undNVGWMk";
+const notifEl = $("#notif");
+const estIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const installee = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const pushPossible = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+
+function cleVersOctets(b64){
+  const pad = "=".repeat((4 - b64.length % 4) % 4);
+  const bin = atob((b64 + pad).replace(/-/g,"+").replace(/_/g,"/"));
+  return Uint8Array.from(bin, c => c.charCodeAt(0));
+}
+
+let enregistrement = null;
+async function initNotifs(){
+  if (!pushPossible){
+    if (estIOS && !installee){
+      notifEl.hidden = false;
+      notifEl.innerHTML = `🔔 <b>Pour recevoir une notification chaque matin :</b><br>
+        touche <b>Partager</b> <span aria-hidden="true">⬆️</span> puis <b>« Sur l'écran d'accueil »</b>,
+        et ouvre le calendrier depuis sa nouvelle icône.`;
+    }
+    return;
+  }
+  try { enregistrement = await navigator.serviceWorker.register("sw.js"); }
+  catch(e){ return; }
+  const abo = await enregistrement.pushManager.getSubscription();
+  afficherEtat(abo);
+}
+
+function afficherEtat(abo, montrerCode){
+  notifEl.hidden = false;
+  if (Notification.permission === "denied"){
+    notifEl.innerHTML = `🔕 Les notifications sont bloquées.<br>Autorise-les dans les réglages du téléphone pour ce calendrier, puis rouvre-le.`;
+    return;
+  }
+  if (!abo){
+    notifEl.innerHTML = `<button class="btn" id="activer">🔔 Recevoir une notification chaque matin</button>`;
+    $("#activer").onclick = activer;
+    return;
+  }
+  const code = JSON.stringify(abo);
+  notifEl.innerHTML = `✅ <b>Notifications activées !</b> Une surprise t'attendra chaque matin.<br>
+    <button class="btn sec" id="tester">Voir à quoi ça ressemble</button>
+    ${montrerCode ? `
+      <div style="margin-top:10px">🗝️ <b>Dernière étape :</b> copie ce code et envoie-le à la personne qui a préparé ce calendrier 😉</div>
+      <textarea id="code" readonly>${code}</textarea>
+      <button class="btn" id="copier">📋 Copier le code</button>`
+    : `<br><button class="lien" id="voirCode">Afficher le code d'activation</button>`}`;
+  $("#tester").onclick = tester;
+  if (montrerCode){
+    $("#copier").onclick = async () => {
+      try { await navigator.clipboard.writeText(code); toast("Code copié ✨"); }
+      catch(e){ const t = $("#code"); t.select(); toast("Sélectionné : copie-le avec le menu du téléphone"); }
+    };
+  } else {
+    $("#voirCode").onclick = () => afficherEtat(abo, true);
+  }
+}
+
+async function activer(){
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted"){ afficherEtat(null); return; }
+    const abo = await enregistrement.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: cleVersOctets(CLE_PUBLIQUE) });
+    afficherEtat(abo, true);
+    tester();
+  } catch(e){
+    toast("Impossible d'activer les notifications ici 😕");
+  }
+}
+
+async function tester(){
+  const n = Math.min(Math.max(currentDay(),1),31);
+  const reg = await navigator.serviceWorker.ready;
+  reg.active && reg.active.postMessage({ type:"test", payload:{
+    day:n, title:`🎁 Jour ${n} — ta case est ouverte !`, body:"Voilà à quoi ressemblera ta notification chaque matin ✨"
+  }});
+}
+
+/* arrivée depuis une notification : ?jour=16 → on met la case en valeur */
+(function(){
+  const n = parseInt(new URLSearchParams(location.search).get("jour"), 10);
+  if (!(n >= 1 && n <= 31)) return;
+  const el = grid.children[n-1];
+  if (!el) return;
+  el.scrollIntoView({ behavior:"smooth", block:"center" });
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 4000);
+})();
+
+initNotifs();
 </script>
 </body>
 </html>

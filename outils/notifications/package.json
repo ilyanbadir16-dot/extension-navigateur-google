@@ -1,0 +1,8 @@
+{
+  "name": "notifications-calendrier-avent",
+  "private": true,
+  "description": "Envoie la notification du jour du calendrier de l'Avent",
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}

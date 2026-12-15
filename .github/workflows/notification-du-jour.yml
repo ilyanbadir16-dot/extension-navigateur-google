@@ -1,0 +1,32 @@
+name: Notification du jour 🎁
+
+on:
+  schedule:
+    # 7h00 UTC = 8h00 à Paris (heure d'hiver), chaque jour de décembre.
+    # GitHub lance parfois ces tâches avec quelques minutes de retard.
+    - cron: "0 7 1-31 12 *"
+  workflow_dispatch:
+    inputs:
+      jour:
+        description: "Numéro du jour à envoyer (vide = aujourd'hui)"
+        required: false
+        default: ""
+
+jobs:
+  envoyer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer
+        working-directory: outils/notifications
+        run: npm ci
+      - name: Envoyer la notification
+        working-directory: outils/notifications
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          ABONNEMENTS: ${{ secrets.ABONNEMENTS }}
+          JOUR: ${{ github.event.inputs.jour }}
+        run: node envoyer.js
