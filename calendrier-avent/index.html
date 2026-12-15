@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calendrier de l'Avent – 31 jours, 31 cadeaux</title>
-<meta name="claude:search" content="Calendrier de l'Avent pour téléphone au style coin du feu : fond brun chaud, texte crème et touches dorées, neige qui tombe. Chaque jour de décembre, un seul cadeau lumineux à toucher s'ouvre avec une animation et révèle la surprise du jour, avec une liste pour revoir les cadeaux déjà ouverts. S'installe sur l'écran d'accueil comme une appli et envoie une notification chaque matin. Aussi appelé advent calendar.">
+<meta name="claude:search" content="Calendrier de l'Avent pour téléphone au style coin du feu : fond brun chaud, texte crème et touches dorées, neige qui tombe. Un compte à rebours en direct jusqu'à la nouvelle année. Chaque jour de décembre, un seul cadeau lumineux à toucher s'ouvre avec une animation et révèle la surprise du jour, avec une liste pour revoir les cadeaux déjà ouverts. S'installe sur l'écran d'accueil comme une appli et envoie une notification chaque matin. Aussi appelé advent calendar.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icone-192.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
@@ -36,7 +36,7 @@
 
   .ecran{
     position:fixed; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; text-align:center;
-    padding:calc(env(safe-area-inset-top) + 56px) 28px calc(env(safe-area-inset-bottom) + 30px);
+    padding:calc(env(safe-area-inset-top) + clamp(28px,5vh,56px)) 24px calc(env(safe-area-inset-bottom) + 22px);
     opacity:0; visibility:hidden; transform:translateY(14px);
     transition:opacity .6s ease, transform .6s ease, visibility 0s .6s;
     overflow-y:auto;
@@ -45,11 +45,11 @@
   .contenu{width:100%; max-width:420px; margin:0 auto; flex:1; display:flex; flex-direction:column; align-items:center}
 
   .sur-titre{font:500 12px/1.4 var(--sans); letter-spacing:.32em; text-transform:uppercase; color:var(--or)}
-  .titre{font:italic 400 clamp(30px,8.6vw,38px)/1.15 var(--serif); margin:0; max-width:330px}
+  .titre{font:italic 400 clamp(26px,min(8.4vw,4.6vh),38px)/1.15 var(--serif); margin:0; max-width:330px}
   .titre-cadeau{font:400 clamp(36px,11vw,46px)/1.08 var(--serif); margin:26px 0 0; max-width:360px}
   .filet{width:50px; height:1px; background:var(--or); margin:28px auto}
   .message{font:italic 300 18px/1.6 var(--serif); margin:0; max-width:320px; opacity:.92}
-  .bas{margin-top:auto; padding-top:28px; display:flex; flex-direction:column; align-items:center; gap:16px; width:100%}
+  .bas{margin-top:auto; padding-top:clamp(14px,3vh,28px); display:flex; flex-direction:column; align-items:center; gap:clamp(8px,1.6vh,16px); width:100%}
   .btn{
     border:1px solid var(--or); color:var(--or); border-radius:999px; padding:15px 34px;
     font:500 15px var(--sans); letter-spacing:.04em; transition:background .25s, color .25s, transform .15s;
@@ -63,7 +63,7 @@
 
   /* le cadeau qui brille */
   .halo{
-    position:relative; width:220px; height:220px; margin:clamp(30px,7vh,64px) auto clamp(24px,5vh,42px);
+    position:relative; width:clamp(150px,25vh,220px); height:clamp(150px,25vh,220px); margin:clamp(12px,3.5vh,56px) auto clamp(10px,2.5vh,36px);
     border-radius:50%; display:flex; align-items:center; justify-content:center;
   }
   .halo::before{
@@ -72,7 +72,7 @@
     animation:respire 3.6s ease-in-out infinite;
   }
   @keyframes respire{50%{transform:scale(1.09); opacity:.75}}
-  .halo .paquet{position:relative; width:128px; height:128px; animation:flotte 3.6s ease-in-out infinite}
+  .halo .paquet{position:relative; width:58%; height:58%; animation:flotte 3.6s ease-in-out infinite}
   @keyframes flotte{50%{transform:translateY(-6px)}}
   .halo:active .paquet{transform:scale(.96)}
   .paquet .couvercle{transform-origin:20px 30px; transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
@@ -98,6 +98,17 @@
   .liste .t small{display:block; font:400 12.5px var(--sans); opacity:.55; margin-top:3px}
   .liste .fl{opacity:.4}
   .liste .a-ouvrir .t b{font-style:italic; color:var(--or)}
+
+  /* compte à rebours */
+  .decompte{width:100%; max-width:330px; margin-bottom:clamp(4px,1.4vh,14px)}
+  .decompte-titre{font:500 11px/1 var(--sans); letter-spacing:.3em; text-transform:uppercase; color:var(--or); opacity:.85; margin-bottom:12px}
+  .decompte-cases{display:flex; justify-content:center; align-items:flex-start; gap:6px}
+  .decompte-cases > div{flex:1; display:flex; flex-direction:column; align-items:center; gap:6px}
+  .decompte-cases b{font:400 clamp(28px,4.4vh,36px)/1 var(--serif); font-variant-numeric:tabular-nums; letter-spacing:.01em}
+  .decompte-cases span{font:400 10.5px var(--sans); letter-spacing:.14em; text-transform:uppercase; opacity:.55}
+  .decompte-cases i{font:300 26px/1.1 var(--serif); font-style:normal; opacity:.35; padding-top:2px}
+  .decompte.fini .decompte-cases{display:none}
+  .decompte.fini .decompte-titre{font:italic 400 22px var(--serif); letter-spacing:0; text-transform:none; margin:0}
 
   /* notifications */
   .notif{font:400 13.5px/1.55 var(--sans); max-width:330px; opacity:.85}
@@ -132,8 +143,16 @@
     <button class="halo" id="accCadeau" aria-label="Ouvrir le cadeau du jour"></button>
     <h1 class="titre" id="accTitre"></h1>
     <div class="bas">
+      <div class="decompte" id="decompte" role="timer" aria-label="Temps restant avant la nouvelle année">
+        <div class="decompte-titre" id="dTitre">Avant la nouvelle année</div>
+        <div class="decompte-cases">
+          <div><b id="dJ">00</b><span id="dJl">jours</span></div><i>:</i>
+          <div><b id="dH">00</b><span id="dHl">heures</span></div><i>:</i>
+          <div><b id="dM">00</b><span id="dMl">minutes</span></div><i>:</i>
+          <div><b id="dS">00</b><span id="dSl">secondes</span></div>
+        </div>
+      </div>
       <button class="btn" id="accBouton"></button>
-      <div class="petit" id="accCompte"></div>
       <button class="lien" id="accListe" hidden>Revoir mes cadeaux</button>
       <div class="notif" id="notif" hidden></div>
     </div>
@@ -293,18 +312,32 @@ function rendreAccueil(){
     halo.classList.add("eteint");
     halo.onclick = $("#accBouton").onclick = () => voir(n);
   }
-  $("#accCompte").textContent = compteARebours(j);
   montrer("accueil");
 }
 
-function compteARebours(j){
-  if (j === 0) return "Le compte à rebours commence bientôt";
-  if (j < 24) { const r = 25 - j; return `Plus que ${r} jours avant Noël`; }
-  if (j === 24) return "Noël, c'est demain";
-  if (j === 25) return "Joyeux Noël ✦";
-  if (j < 31) { const r = 32 - j; return `Plus que ${r} jours avant la nouvelle année`; }
-  return "Bonne année ✦";
+/* ---------- compte à rebours jusqu'au 1er janvier, minuit ---------- */
+const deux = n => String(n).padStart(2, "0");
+function tic(){
+  const maintenant = new Date();
+  /* en janvier, on fête la nouvelle année ; sinon on compte jusqu'au prochain 1er janvier */
+  if (maintenant.getMonth() === 0){
+    $("#decompte").classList.add("fini");
+    $("#dTitre").textContent = `Bonne année ${maintenant.getFullYear()} ✦`;
+    return;
+  }
+  $("#decompte").classList.remove("fini");
+  const cible = new Date(maintenant.getFullYear() + 1, 0, 1, 0, 0, 0);
+  let s = Math.max(0, Math.floor((cible - maintenant) / 1000));
+  const j = Math.floor(s / 86400); s -= j * 86400;
+  const h = Math.floor(s / 3600);  s -= h * 3600;
+  const m = Math.floor(s / 60);    s -= m * 60;
+  $("#dJ").textContent = deux(j); $("#dJl").textContent = j > 1 ? "jours" : "jour";
+  $("#dH").textContent = deux(h); $("#dHl").textContent = h > 1 ? "heures" : "heure";
+  $("#dM").textContent = deux(m); $("#dMl").textContent = m > 1 ? "minutes" : "minute";
+  $("#dS").textContent = deux(s); $("#dSl").textContent = s > 1 ? "secondes" : "seconde";
 }
+tic();
+setInterval(tic, 1000);
 
 /* ---------- ouverture avec animation ---------- */
 function ouvrir(n){
