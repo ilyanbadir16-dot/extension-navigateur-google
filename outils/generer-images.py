@@ -10,9 +10,9 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = os.path.join(ICI, "..", "calendrier-avent", "img")
 os.makedirs(SORTIE, exist_ok=True)
 
-NUIT1, NUIT2 = (15, 27, 61), (29, 15, 46)
-ROUGE, ROUGE_FONCE = (214, 64, 63), (158, 37, 48)
-OR = (245, 197, 90)
+NUIT1, NUIT2 = (74, 34, 22), (28, 13, 9)
+ROUGE, ROUGE_FONCE = (181, 69, 47), (140, 47, 37)
+OR = (232, 184, 107)
 SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
 SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
 
@@ -76,17 +76,17 @@ f_titre = ImageFont.truetype(SERIF, 34)
 f_petit = ImageFont.truetype(SANS, 26)
 for n in range(1, 32):
     W, H = 720, 360
-    img = degrade(W, H, (44, 62, 138), NUIT2)
+    img = degrade(W, H, (107, 49, 33), NUIT2)
     halo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(halo).ellipse([W * 0.55, -60, W * 1.05, H * 0.9], fill=(245, 197, 90, 70))
+    ImageDraw.Draw(halo).ellipse([W * 0.55, -60, W * 1.05, H * 0.9], fill=(232, 184, 107, 60))
     img.paste(halo.filter(ImageFilter.GaussianBlur(50)), (0, 0), halo.filter(ImageFilter.GaussianBlur(50)))
     neige(img, 140, 3.2, n)
     d = ImageDraw.Draw(img)
     cadeau(d, 590, 190, 170)
-    d.text((60, 40), "JOUR", font=f_petit, fill=(255, 230, 180))
+    d.text((60, 40), "JOUR", font=f_petit, fill=(243, 230, 211))
     d.text((52, 60), str(n), font=f_jour, fill=OR)
-    d.text((60, 250), "Ta case est ouverte !", font=f_titre, fill="white")
-    d.text((62, 305), "Viens découvrir ton cadeau", font=f_petit, fill=(255, 230, 180))
+    d.text((60, 250), "Ton cadeau t'attend", font=f_titre, fill=(243, 230, 211))
+    d.text((62, 305), "Viens découvrir ton cadeau", font=f_petit, fill=(243, 230, 211))
     img.save(os.path.join(SORTIE, f"jour-{n}.png"), optimize=True)
 
 print("Images écrites dans", os.path.normpath(SORTIE))
